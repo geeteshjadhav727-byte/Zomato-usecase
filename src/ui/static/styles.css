@@ -34,6 +34,17 @@
   display: none !important;
 }
 
+html.gsap-pending .topbar,
+html.gsap-pending .preferences,
+html.gsap-pending .results {
+  opacity: 0;
+}
+
+.split-word {
+  display: inline-block;
+  will-change: transform;
+}
+
 html,
 body {
   margin: 0;
@@ -88,7 +99,6 @@ body {
 
 /* Top navigation */
 .topbar {
-  border-bottom: 1px solid var(--outline-variant);
   background: var(--surface-container);
 }
 
@@ -171,7 +181,6 @@ body {
 
 .status-ok {
   background: var(--success-container);
-  border-color: rgba(61, 220, 151, 0.3);
 }
 
 .status-ok .status-dot {
@@ -184,7 +193,6 @@ body {
 
 .status-error {
   background: var(--error-container);
-  border-color: rgba(255, 107, 107, 0.3);
 }
 
 .status-error .status-dot {
@@ -198,7 +206,6 @@ body {
 .status-checking,
 .status-warning {
   background: var(--warning-container);
-  border-color: rgba(240, 180, 41, 0.3);
 }
 
 .status-checking .status-dot,
@@ -230,9 +237,7 @@ body {
 .panel {
   border-radius: 16px;
   background: var(--surface-container);
-  border: 1px solid var(--outline-variant);
   padding: 24px;
-  box-shadow: var(--shadow);
 }
 
 .preferences {
@@ -452,6 +457,12 @@ body {
   animation: surface-enter 200ms cubic-bezier(0.2, 0, 0, 1);
 }
 
+html.gsap-ready .option-list,
+html.gsap-ready .banner,
+html.gsap-ready .card {
+  animation: none;
+}
+
 .option {
   display: flex;
   align-items: center;
@@ -487,7 +498,6 @@ body {
   padding: 8px 12px;
   border-radius: 12px;
   background: var(--warning-container);
-  border: 1px solid rgba(240, 180, 41, 0.3);
 }
 
 .dropdown-note p {
@@ -517,6 +527,7 @@ body {
 
 /* Budget */
 .segmented {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
@@ -524,6 +535,28 @@ body {
   border-radius: 10px;
   background: var(--surface-container-high);
   border: 1px solid var(--outline-variant);
+}
+
+.segment-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-radius: 6px;
+  background: var(--primary);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.segmented .segment {
+  position: relative;
+  z-index: 1;
+}
+
+.segmented.has-indicator .segment.is-selected {
+  background: transparent;
 }
 
 .segment {
@@ -699,7 +732,6 @@ body {
 
 /* Disclosures */
 .disclosure {
-  border: 1px solid var(--outline-variant);
   background: var(--surface-container-high);
 }
 
@@ -744,10 +776,17 @@ body {
   transform: rotate(180deg);
 }
 
+html.gsap-ready .disclosure-icon {
+  transition: none;
+}
+
+.disclosure.is-animating .disclosure-body {
+  overflow: hidden;
+}
+
 .disclosure-body {
   padding-top: 16px;
   margin-top: 12px;
-  border-top: 1px solid var(--outline-variant);
 }
 
 .advanced-body {
@@ -784,7 +823,6 @@ body {
 .illustration {
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid var(--outline-variant);
 }
 
 .illustration img {
@@ -820,38 +858,11 @@ body {
   max-width: 32rem;
 }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 12px;
-  border-radius: 9999px;
-  background: var(--surface-container-high);
-  border: 1px solid var(--outline-variant);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
-  color: var(--on-surface-variant);
-}
-
-.chip .material-symbols-outlined {
-  font-size: 15px;
-}
-
 .suggestions {
   width: 100%;
   max-width: 28rem;
   border-radius: 12px;
   background: var(--surface-container-high);
-  border: 1px solid var(--outline-variant);
   padding: 16px;
   text-align: left;
   display: flex;
@@ -900,19 +911,16 @@ body {
 
 .banner-success {
   background: var(--success-container);
-  border-color: rgba(61, 220, 151, 0.3);
   color: var(--on-success-container);
 }
 
 .banner-warning {
   background: var(--warning-container);
-  border-color: rgba(240, 180, 41, 0.3);
   color: var(--on-warning-container);
 }
 
 .banner-error {
   background: var(--error-container);
-  border-color: rgba(255, 107, 107, 0.3);
   color: var(--on-error-container);
 }
 
@@ -938,11 +946,10 @@ body {
 }
 
 .card {
+  will-change: auto;
   border-radius: 16px;
   background: var(--surface-container);
-  border: 1px solid var(--outline-variant);
   padding: 24px;
-  box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -1002,7 +1009,6 @@ body {
   padding: 4px 12px;
   border-radius: 9999px;
   background: var(--surface-container-high);
-  border: 1px solid var(--outline-variant);
   flex-shrink: 0;
   font-size: 14px;
   font-weight: 600;
@@ -1041,7 +1047,6 @@ body {
 .why {
   border-radius: 12px;
   background: var(--surface-container-high);
-  border: 1px solid var(--outline-variant);
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -1049,12 +1054,12 @@ body {
 }
 
 .why-label {
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--on-surface-variant);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--on-surface);
 }
 
 .why p {
@@ -1091,6 +1096,7 @@ body {
 .run-details {
   border-radius: 16px;
   background: var(--surface-container);
+  border: 0;
   padding: 12px 16px;
 }
 
@@ -1132,7 +1138,6 @@ body {
   padding: 12px 16px;
   border-radius: 16px;
   background: var(--surface-container);
-  border: 1px solid var(--outline-variant);
 }
 
 .loading-status p {
@@ -1158,6 +1163,31 @@ body {
 .skeleton-card {
   box-shadow: none;
   animation: pulse 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.skeleton-card.gsap-shimmer {
+  --shimmer-x: -120%;
+  position: relative;
+  overflow: hidden;
+  animation: none;
+}
+
+.skeleton-card.gsap-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(var(--shimmer-x));
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(244, 241, 236, 0.06) 50%,
+    transparent 80%
+  );
+  pointer-events: none;
+}
+
+html.gsap-ready .skeleton-card.gsap-shimmer .skeleton {
+  animation: none;
 }
 
 .sk-rank {
@@ -1230,7 +1260,6 @@ body {
   height: 64px;
   border-radius: 9999px;
   background: var(--error-container);
-  border: 1px solid rgba(255, 107, 107, 0.3);
   color: var(--on-error-container);
   display: flex;
   align-items: center;

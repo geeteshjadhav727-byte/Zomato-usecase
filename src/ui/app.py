@@ -79,9 +79,20 @@ def build_page(api_base: str = DEFAULT_API_BASE) -> str:
         f"<style>\n{css}\n</style>",
     )
     config = f"<script>window.__API_BASE_URL__ = {json.dumps(api_base)};</script>"
+    for vendor in ("vendor/gsap.min.js", "vendor/SplitText.min.js"):
+        vendor_js = (STATIC_DIR / vendor).read_text(encoding="utf-8").replace("</script", "<\\/script")
+        html = html.replace(
+            f'<script src="{vendor}"></script>',
+            f"<script>\n{vendor_js}\n</script>",
+        )
     html = html.replace(
         '<script src="app.js"></script>',
         f"{config}\n<script>\n{js}\n</script>",
+    )
+    animations = (STATIC_DIR / "animations.js").read_text(encoding="utf-8").replace("</script", "<\\/script")
+    html = html.replace(
+        '<script src="animations.js"></script>',
+        f"<script>\n{animations}\n</script>",
     )
     for name in ("empty-plate.webp", "no-matches.webp"):
         html = html.replace(f"images/{name}", _data_uri(STATIC_DIR / "images" / name))

@@ -334,10 +334,16 @@
     combo.openList = (showAll = false) => {
       if (!available() || input.disabled) return;
       if (showAll) combo.typed = false;
+      const wasOpen = combo.open && !list.hidden;
       combo.open = true;
+      combo.closing = false;
       list.hidden = false;
       input.setAttribute("aria-expanded", "true");
       render();
+      if (!wasOpen && window.ZomatoMotion) {
+        window.ZomatoMotion.onListOpen(list);
+        window.ZomatoMotion.animateChevron(combo.chevron, true);
+      }
     };
 
     combo.close = () => closeList(combo);
@@ -405,11 +411,25 @@
   }
 
   function closeList(combo) {
+    const wasOpen = combo.open && !combo.list.hidden;
     combo.open = false;
     combo.active = -1;
-    combo.list.hidden = true;
     combo.input.setAttribute("aria-expanded", "false");
     combo.input.removeAttribute("aria-activedescendant");
+
+    const finish = () => {
+      if (combo.open) return;
+      combo.closing = false;
+      combo.list.hidden = true;
+    };
+
+    if (wasOpen && window.ZomatoMotion) {
+      combo.closing = true;
+      window.ZomatoMotion.animateChevron(combo.chevron, false);
+      window.ZomatoMotion.onListClose(combo.list, finish);
+      return;
+    }
+    finish();
   }
 
   const locationCombo = createCombobox({
@@ -418,6 +438,7 @@
     options: () => state.locations,
     onChange: clearLocationError,
   });
+  locationCombo.chevron = els.locationChevron;
 
   const cuisineCombo = createCombobox({
     input: els.cuisine,
@@ -425,6 +446,7 @@
     options: () => state.cuisines,
     includeAny: true,
   });
+  cuisineCombo.chevron = els.cuisineChevron;
 
   document.addEventListener("mousedown", (event) => {
     if (!els.locationField.contains(event.target)) closeList(locationCombo);
@@ -474,6 +496,8 @@
     els.locationError.textContent = message;
     els.locationError.hidden = false;
     els.locationChevron.textContent = "error";
+    if (window.gsap) window.gsap.set(els.locationChevron, { rotation: 0 });
+    if (window.ZomatoMotion) window.ZomatoMotion.onValidationError(els.locationField);
   }
 
   function clearLocationError() {
@@ -630,11 +654,6 @@
         <div class="empty-copy">
           <h2 class="display-md">Find your next meal</h2>
           <p class="body-lg">Fill in your preferences and click Get recommendations.</p>
-        </div>
-        <div class="chips">
-          <span class="chip">${icon("location_on")}<span>Location</span></span>
-          <span class="chip">${icon("payments")}<span>Budget</span></span>
-          <span class="chip">${icon("restaurant_menu")}<span>Cuisine</span></span>
         </div>
       </div>`;
   }
@@ -797,7 +816,6 @@
     } else if (data.summary) {
       banners.push(`
         <div class="banner banner-success" role="region" aria-label="AI recommendation summary">
-          ${icon("auto_awesome")}
           <p>${escapeHtml(data.summary)}</p>
         </div>`);
     }
@@ -918,6 +936,8 @@
 
     const retry = $("retry-button");
     if (retry) retry.addEventListener("click", onRetry);
+
+    if (window.ZomatoMotion) window.ZomatoMotion.onResultsRendered(state.view);
   }
 
   async function onRetry() {
