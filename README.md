@@ -8,6 +8,7 @@ AI-powered restaurant recommendation service that filters a real Zomato dataset 
 - [Architecture](docs/architecture.md)
 - [Implementation plan](docs/implementation-plan.md)
 - [Edge cases](docs/edge-case.md)
+- [Deployment plan](docs/deployment-plan.md)
 
 ## Requirements
 
@@ -28,7 +29,7 @@ python -m venv .venv
 # source .venv/bin/activate
 
 pip install -U pip
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 pip install -e .
 
 copy .env.example .env   # Windows

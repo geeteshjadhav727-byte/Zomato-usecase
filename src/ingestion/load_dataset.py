@@ -6,7 +6,6 @@ import logging
 from pathlib import Path
 
 import pandas as pd
-from datasets import load_dataset
 
 from src.common.config import PROJECT_ROOT
 
@@ -53,6 +52,9 @@ def load_raw_dataframe(
         return _select_columns(df)
 
     logger.info("Downloading dataset from Hugging Face: %s [%s]", dataset_id, split)
+    # Imported here so the API can load the processed store without the datasets package.
+    from datasets import load_dataset
+
     try:
         dataset = load_dataset(dataset_id, split=split)
     except Exception as exc:  # noqa: BLE001 — surface actionable message

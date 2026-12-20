@@ -32,6 +32,9 @@ all = [
 where = ["."]
 include = ["src*"]
 
+[tool.vercel]
+entrypoint = "src.api.main:app"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
